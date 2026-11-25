@@ -12,6 +12,9 @@ class NotificationHandler(private val jdbc: JdbcTemplate) {
 
     @Transactional
     fun handle(messageId: String, event: BookingCreatedEvent): Boolean {
+
+        if (event.bookingId == -1L) throw IllegalStateException("Simulated email provider outage")
+
         val inserted = jdbc.update(
             "INSERT INTO processed_messages (message_id) VALUES (?) ON CONFLICT DO NOTHING",
             messageId

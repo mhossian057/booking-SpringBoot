@@ -12,6 +12,9 @@ object Amqp {
     const val EXCHANGE = "booking.events"
     const val ROUTING_BOOKING_CREATED = "booking.created"
     const val QUEUE_NOTIFICATION = "notifications"
+    const val QUEUE_NOTIFICATIONS_RETRY = "notifications.retry"
+    const val QUEUE_NOTIFICATIONS_DLQ = "notifications.dlq"
+    const val RETRY_DELAY_MS = 5_000
 }
 
 @Configuration
@@ -27,4 +30,12 @@ class RabbitConfig {
         BindingBuilder.bind(notificationQueue()).to(bookingExchange()).with(
             Amqp.ROUTING_BOOKING_CREATED
         )
+
+    @Bean
+    fun notificationsRetryQueue(): Queue =
+        QueueBuilder.durable(Amqp.QUEUE_NOTIFICATIONS_RETRY).ttl(Amqp.RETRY_DELAY_MS)
+            .deadLetterExchange("").deadLetterRoutingKey(Amqp.QUEUE_NOTIFICATION).build()
+
+    @Bean
+    fun notificationDlq(): Queue = QueueBuilder.durable(Amqp.QUEUE_NOTIFICATIONS_DLQ).build()
 }

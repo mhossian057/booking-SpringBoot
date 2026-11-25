@@ -36,3 +36,5 @@ app:
   admin:
     email: admin@booking.local
     password: ${ADMIN_PASSWORD:Admin12345}
+  notifications:
+    max-retries: 3
