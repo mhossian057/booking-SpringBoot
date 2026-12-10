@@ -1,5 +1,6 @@
 package com.booking.booking.booking
 
+import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.DataIntegrityViolationException
@@ -24,7 +25,8 @@ fun Booking.toView() = BookingView(id!!, slotId, userId, status, createdAt)
 class BookingService(
     private val slots: SlotRepository,
     private val bookings: BookingRepository,
-    private val events: ApplicationEventPublisher
+    private val events: ApplicationEventPublisher,
+    private  val metrics: MeterRegistry
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -36,9 +38,11 @@ class BookingService(
         }
         try {
             val slot = slots.saveAndFlush(Slot(startsAt = req.startsAt, endsAt = req.endsAt))
+            metrics.counter("booking.created").increment()
             return SlotView(slot.id!!, slot.startsAt, slot.endsAt, booked = false)
         } catch (e: DataIntegrityViolationException) {
             if (e.violates("uq_slot_start")) {
+                metrics.counter("bookings.rejected", "reason", "slot_taken").increment()
                 throw ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "A slot already starts at ${req.startsAt}"

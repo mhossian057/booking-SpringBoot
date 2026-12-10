@@ -38,3 +38,9 @@ app:
     password: ${ADMIN_PASSWORD:Admin12345}
   notifications:
     max-retries: 3
+
+logging:
+  pattern:
+    level: "%5p [cid=%X{cid:-}]"
+  file:
+    name: logs/booking.log

@@ -1,6 +1,7 @@
 package com.booking.booking.booking
 
 import org.slf4j.LoggerFactory
+import org.slf4j.MDC
 import org.springframework.amqp.core.Message
 import org.springframework.amqp.core.MessageDeliveryMode
 import org.springframework.amqp.core.MessageProperties
@@ -25,6 +26,7 @@ class BookingEventPublisher(
             messageId = event.eventId
             deliveryMode = MessageDeliveryMode.PERSISTENT
             setHeader("eventType", event.type)
+            MDC.get("cid")?.let { setHeader("x-correlation-id", it) }
         }
         try {
             rabbit.send(

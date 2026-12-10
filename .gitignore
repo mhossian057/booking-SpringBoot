@@ -41,3 +41,5 @@ out/
 
 ### JVM heap dumps ###
 *.hprof
+logs/
+logs/
